@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "repository": "NKBaa/pve-vm-templates",
+  "description": "Custom PVE cloud-init VM templates manifest. Add templates here or attach .vma.zst/.qcow2 assets to GitHub Releases.",
+  "templates": []
+}
