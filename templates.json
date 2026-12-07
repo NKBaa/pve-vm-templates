@@ -2,32 +2,5 @@
   "version": 1,
   "repository": "NKBaa/pve-vm-templates",
   "description": "Custom PVE cloud-init VM templates manifest. Add templates here or attach .vma.zst/.qcow2 assets to GitHub Releases.",
-  "templates": [
-    {
-      "id": "debian-13-amd64",
-      "name": "Debian 13 (amd64)",
-      "alias": "Debian 13",
-      "filename": "vzdump-qemu-9113-2026_12_07-19_17_16.vma.zst",
-      "format": "vma.zst",
-      "ostype": "l26",
-      "url": "https://github.com/NKBaa/pve-vm-templates/releases/download/linux-templates-20261207/vzdump-qemu-9113-2026_12_07-19_17_16.vma.zst",
-      "sizeBytes": 232434300,
-      "sha256": "c3b0b12422d0ebafb821520735af956c55bb8720b742b20bef977a6382580f95",
-      "description": "Official amd64 cloud image, 8 GiB, Cloud-Init and QEMU guest agent.",
-      "tag": "linux-templates-20261207"
-    },
-    {
-      "id": "ubuntu-24.04-amd64",
-      "name": "Ubuntu 24.04 LTS (amd64)",
-      "alias": "Ubuntu 24.04 LTS",
-      "filename": "vzdump-qemu-9124-2026_12_07-19_17_41.vma.zst",
-      "format": "vma.zst",
-      "ostype": "l26",
-      "url": "https://github.com/NKBaa/pve-vm-templates/releases/download/linux-templates-20261207/vzdump-qemu-9124-2026_12_07-19_17_41.vma.zst",
-      "sizeBytes": 693018092,
-      "sha256": "668ede721db0f78e0aa6f13e82be83cadb9097cc082d05c2f5c12812a2558167",
-      "description": "Official amd64 cloud image, 8 GiB, Cloud-Init and QEMU guest agent.",
-      "tag": "linux-templates-20261207"
-    }
-  ]
+  "templates": []
 }
