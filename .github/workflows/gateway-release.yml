@@ -1,0 +1,32 @@
+name: Build gateway release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - name: Build gateway
+        working-directory: gateway
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=0.2.0" -o ../idc-gateway .
+          go test ./...
+      - name: Download pinned base
+        run: |
+          curl -fL --retry 3 -o base.vma.zst https://github.com/NKBaa/pve-vm-templates/releases/download/idc-web-gateway-v0.1.0/idc-web-gateway-0.1.0.vma.zst
+          echo "38709e046c63fbddd5a6ea0e0651a3848bc852b8ac0f2f1fac5a29f0e830a8d7  base.vma.zst" | sha256sum -c
+      - name: Rebuild and verify virtual machine
+        run: |
+          docker build -t gateway-builder -f gateway/Dockerfile.release .
+          docker run --rm --privileged -v "$PWD:/work" -w /work gateway-builder bash gateway/release.sh
+      - name: Publish verified template
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create idc-web-gateway-v0.2.0 --title "IDC Web Gateway 0.2.0" --notes-file release-notes.md idc-web-gateway-0.2.0.vma.zst SHA256SUMS verification.json idc-gateway
