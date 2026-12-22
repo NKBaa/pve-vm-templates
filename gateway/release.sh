@@ -1,9 +1,10 @@
 #!/bin/bash
-set -euo pipefail
+set -euxo pipefail
 zstd -d --sparse base.vma.zst -o base.vma
 vma verify base.vma
 vma extract base.vma extracted
-disk=$(find extracted -maxdepth 1 -name "tmp-disk-drive-*.raw" -type f)
+ls -la extracted
+disk=$(find extracted -maxdepth 1 -name "*.raw" -type f)
 test "$(echo "$disk" | wc -l)" = 1
 test -f "$disk"
 qemu-system-x86_64 -machine accel=tcg -m 1024 -smp 2 -drive "file=$disk,format=raw,if=virtio" -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -device virtio-serial-pci -chardev socket,path=/tmp/gateway-agent.sock,server=on,wait=off,id=agent0 -device virtserialport,chardev=agent0,name=org.qemu.guest_agent.0 -display none -serial file:boot.log -daemonize -pidfile /tmp/gateway-qemu.pid

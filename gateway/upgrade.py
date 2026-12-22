@@ -118,8 +118,7 @@ def main():
         save(journal)
         print(json.dumps({**current, 'oldVersion': baseline['version']}), flush=True)
     except Exception:
-        if state.exists() and json.loads(state.read_text()).get('phase') == 'installing':
-            restore(journal)
+        restore(journal)
         fail('GATEWAY_UPGRADE_FAILED', 'Gateway upgrade failed. Previous service restored and verified')
     finally:
         candidate.unlink(missing_ok=True)
