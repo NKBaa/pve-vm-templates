@@ -88,10 +88,13 @@ def main():
             restore(journal)
         if journal['jobId'] == spec['jobId']:
             if journal['phase'] == 'rolled_back':
-                restore(journal)
+                current = attest(path)
+                if (current['version'] != journal['baseline']['version']
+                        or hashlib.sha256(path.read_bytes()).hexdigest() != journal['oldSha256']):
+                    fail('GATEWAY_UPGRADE_RECOVERY_FAILED', 'Restored gateway binary could not be verified')
                 fail('GATEWAY_UPGRADE_FAILED', 'Gateway upgrade failed. Previous service restored and verified')
             current = attest(path)
-            if (current['version'] != spec['version'] or not same_service(current, journal['baseline'])
+            if (current['version'] != spec['version']
                     or hashlib.sha256(path.read_bytes()).hexdigest() != spec['binarySha256']):
                 fail('GATEWAY_UPGRADE_UNCONFIRMED', 'Gateway upgrade acknowledgement could not be verified')
             print(json.dumps({**current, 'oldVersion': journal['baseline']['version'], 'replayed': True}))
