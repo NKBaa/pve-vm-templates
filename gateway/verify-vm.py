@@ -49,7 +49,7 @@ else:
 
 source = pathlib.Path('gateway/upgrade.py').read_text()
 binary = pathlib.Path('idc-gateway').read_bytes()
-spec = {'jobId': 'release-failure', 'version': '0.2.0', 'supportedVersions': ['0.1.0', '0.1.1', '0.2.0'],
+spec = {'jobId': 'release-failure', 'version': '0.3.0', 'supportedVersions': ['0.1.0', '0.1.1', '0.2.0', '0.3.0'],
         'binarySha256': hashlib.sha256(binary).hexdigest()}
 execute("import pathlib;p=pathlib.Path('/var/lib/caddy/.local/share/caddy/idc-upgrade-proof');p.parent.mkdir(parents=True,exist_ok=True);p.write_text('certificate-store-preserved')")
 wrapper = "import sys,json;sys.argv=['upgrade'," + repr(json.dumps(spec)) + "];ns={'__name__':'upgrade_test'};exec(" + repr(source) + ",ns);"
@@ -65,11 +65,11 @@ def upgrade():
     return json.loads(execute(program, base64.b64encode(binary)))
 
 
-assert upgrade()['version'] == '0.2.0'
+assert upgrade()['version'] == '0.3.0'
 assert upgrade()['replayed'] is True
 execute("import pathlib,json;p=pathlib.Path('/usr/local/bin/.idc-gateway-upgrade.json');s=json.loads(p.read_text());s['phase']='installing';p.write_text(json.dumps(s))")
 spec['jobId'] = 'release-interrupted'
-assert upgrade()['version'] == '0.2.0'
+assert upgrade()['version'] == '0.3.0'
 assert execute("import pathlib;print(pathlib.Path('/var/lib/caddy/.local/share/caddy/idc-upgrade-proof').read_text())").strip() == 'certificate-store-preserved'
-pathlib.Path('verification.json').write_text(json.dumps({'version': '0.2.0', 'boot': True, 'rollbackRuntimeVerified': True, 'certificateStorePreserved': True, 'acknowledgementRetry': True, 'interruptionRecovery': True}, indent=2))
+pathlib.Path('verification.json').write_text(json.dumps({'version': '0.3.0', 'boot': True, 'rollbackRuntimeVerified': True, 'certificateStorePreserved': True, 'acknowledgementRetry': True, 'interruptionRecovery': True}, indent=2))
 print(pathlib.Path('verification.json').read_text())

@@ -18,5 +18,5 @@ test -f "$config"
 grep -q "#qmdump#map:scsi0:drive-scsi0:" "$config" || echo "#qmdump#map:scsi0:drive-scsi0:local-lvm:raw:" >> "$config"
 vma create -c "$config" gateway.vma "drive-scsi0=$disk"
 vma verify gateway.vma
-zstd -T0 -10 gateway.vma -o idc-web-gateway-0.2.0.vma.zst
-sha256sum idc-web-gateway-0.2.0.vma.zst idc-gateway > SHA256SUMS
+zstd -T0 -10 gateway.vma -o idc-web-gateway-0.3.0.vma.zst
+sha256sum idc-web-gateway-0.3.0.vma.zst idc-gateway > SHA256SUMS
