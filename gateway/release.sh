@@ -17,7 +17,7 @@ verify_vm() {
   local gateway_pid=$!
   python3 gateway/verify-vm.py "$phase"
   kill "$gateway_pid"
-  wait "$gateway_pid"
+  wait "$gateway_pid" || true
 }
 verify_vm upgrade
 virt-customize -a "$disk" --run-command "rm -f /usr/local/bin/.idc-gateway* /tmp/idc-upgrade* /var/lib/caddy/.local/share/caddy/idc-upgrade-proof; passwd -l root; systemctl enable caddy qemu-guest-agent"
