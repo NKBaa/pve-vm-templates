@@ -1,10 +1,3 @@
-IDC 网站反向代理网关 0.3.0
+IDC Web Gateway 0.3.2
 
-- 新增源站路径前缀、默认文档、请求体与并发限制。
-- 新增多端口负载均衡、密码访问、跨域访问和精确路径重写。
-- 新增 HTTPS、HSTS、真实客户端 IP、分站访问日志和受管证书配置。
-- 网关升级支持配置校验、运行状态确认和失败恢复验证。
-- 通过 QEMU 启动测试、网关配置验证和升级回滚测试后发布。
-- 模板清理机器标识、SSH 主机密钥与升级记录，部署时写入网络和资源配置。
-
-下载后请核对 SHA256SUMS。
+Rebuilt from the current IDC gateway source. Includes the latest reverse-proxy routing, upstream TLS, CORS, cache, and request handling behavior.
