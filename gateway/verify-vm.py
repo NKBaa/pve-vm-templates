@@ -49,7 +49,7 @@ else:
 
 source = pathlib.Path('gateway/upgrade.py').read_text()
 binary = pathlib.Path('idc-gateway').read_bytes()
-spec = {'jobId': 'release-failure', 'version': '0.3.2', 'supportedVersions': ['0.1.0', '0.1.1', '0.2.0', '0.3.2'],
+spec = {'jobId': 'release-failure', 'version': '0.3.2', 'supportedVersions': ['0.1.0', '0.1.1', '0.2.0', '0.3.0', '0.3.1', '0.3.2'],
         'binarySha256': hashlib.sha256(binary).hexdigest()}
 execute("import pathlib;p=pathlib.Path('/var/lib/caddy/.local/share/caddy/idc-upgrade-proof');p.parent.mkdir(parents=True,exist_ok=True);p.write_text('certificate-store-preserved')")
 wrapper = "import sys,json;sys.argv=['upgrade'," + repr(json.dumps(spec)) + "];ns={'__name__':'upgrade_test'};exec(" + repr(source) + ",ns);"
