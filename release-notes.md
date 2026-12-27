@@ -1,3 +1,3 @@
-IDC Web Gateway 0.3.2
+IDC Web Gateway 0.3.3
 
-Rebuilt from the current IDC gateway source. Includes the latest reverse-proxy routing, upstream TLS, CORS, cache, and request handling behavior.
+Fixes Caddy storage permissions during HTTPS configuration sync and preserves reload error details. The release check boots a disposable copy of the prepared disk and verifies local CA creation after simulating a root-owned storage directory.

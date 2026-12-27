@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  GATEWAY_VERSION: "0.3.3"
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -15,7 +17,7 @@ jobs:
       - name: Build gateway
         working-directory: gateway
         run: |
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=0.3.2" -o ../idc-gateway .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.version=$GATEWAY_VERSION" -o ../idc-gateway .
           go test ./...
       - name: Download pinned base
         run: |
@@ -24,9 +26,9 @@ jobs:
       - name: Rebuild and verify virtual machine
         run: |
           docker build -t gateway-builder -f gateway/Dockerfile.release .
-          docker run --rm --privileged -v "$PWD:/work" -w /work gateway-builder bash gateway/release.sh
+          docker run --rm --privileged -e GATEWAY_VERSION -v "$PWD:/work" -w /work gateway-builder bash gateway/release.sh
       - name: Publish verified template
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create idc-web-gateway-v0.3.2 --title "IDC Web Gateway 0.3.2" --notes-file release-notes.md idc-web-gateway-0.3.2.vma.zst SHA256SUMS verification.json idc-gateway
+          gh release create "idc-web-gateway-v$GATEWAY_VERSION" --target "$GITHUB_SHA" --title "IDC Web Gateway $GATEWAY_VERSION" --notes-file release-notes.md "idc-web-gateway-$GATEWAY_VERSION.vma.zst" SHA256SUMS verification.json idc-gateway

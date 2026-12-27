@@ -14,21 +14,52 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 )
 
 const configPath = "/etc/caddy/Caddyfile"
+const caddyDataDir = "/var/lib/caddy"
 
-var version = "0.3.1"
+var version = "0.3.3"
 
 func reload(path string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	// The running Caddy instance validates and atomically activates a complete config.
 	cmd := exec.CommandContext(ctx, "/usr/bin/caddy", "reload", "--config", path, "--adapter", "caddyfile", "--address", "127.0.0.1:2019")
-	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	cmd.Env = append(os.Environ(), "HOME=/root", "XDG_CONFIG_HOME=/root/.config")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	err := cmd.Run()
+	if err == nil {
+		return nil
+	}
+	output := stderr.String()
+	if len(output) > 1600 {
+		output = output[len(output)-1600:]
+	}
+	if output = strings.TrimSpace(output); output != "" {
+		return fmt.Errorf("Caddy reload failed: %w: %s", err, output)
+	}
+	return fmt.Errorf("Caddy reload failed: %w", err)
+}
+
+func ensureCaddyStorage(root string, uid, gid int) error {
+	paths := []string{root, filepath.Join(root, ".local"), filepath.Join(root, ".local", "share"), filepath.Join(root, ".local", "share", "caddy")}
+	for _, path := range paths {
+		if err := os.MkdirAll(path, 0750); err != nil {
+			return err
+		}
+		if err := os.Chown(path, uid, gid); err != nil {
+			return err
+		}
+		if err := os.Chmod(path, 0750); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func install(path string, previous, next []byte, gid int, activate func(string) error) error {
@@ -67,12 +98,23 @@ func install(path string, previous, next []byte, gid int, activate func(string) 
 }
 
 func apply(cfg snapshot, previous, next []byte) error {
+	caddyUser, err := user.Lookup("caddy")
+	if err != nil {
+		return err
+	}
+	uid, err := strconv.Atoi(caddyUser.Uid)
+	if err != nil {
+		return err
+	}
 	group, err := user.LookupGroup("caddy")
 	if err != nil {
 		return err
 	}
 	gid, err := strconv.Atoi(group.Gid)
 	if err != nil {
+		return err
+	}
+	if err = ensureCaddyStorage(caddyDataDir, uid, gid); err != nil {
 		return err
 	}
 	if err = os.MkdirAll(certDir, 0750); err != nil {
